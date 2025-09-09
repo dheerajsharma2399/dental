@@ -1,0 +1,44 @@
+import { type NextRequest, NextResponse } from "next/server"
+import { verifyToken } from "@/lib/auth"
+import getMongoClient from "@/lib/mongodb"
+import type { User } from "@/lib/User"
+
+export async function GET(request: NextRequest) {
+  try {
+    const authHeader = request.headers.get("authorization")
+    const token = authHeader?.replace("Bearer ", "")
+
+    if (!token) {
+      return NextResponse.json({ error: "No token provided" }, { status: 401 })
+    }
+
+    const decoded = verifyToken(token)
+    if (!decoded) {
+      return NextResponse.json({ error: "Invalid token" }, { status: 401 })
+    }
+
+    const client = await getMongoClient()
+    const db = client.db("dental_screening")
+    const users = db.collection<User>("users")
+
+    const user = await users.findOne({ _id: (decoded as any).userId })
+    if (!user) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 })
+    }
+
+    const userWithoutPassword = {
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      patientId: user.patientId,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    }
+
+    return NextResponse.json({ user: userWithoutPassword }, { status: 200 })
+  } catch (error) {
+    console.error("Token verification error:", error)
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+  }
+}
