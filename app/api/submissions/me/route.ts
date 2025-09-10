@@ -1,3 +1,7 @@
+export const dynamic = 'force-dynamic'
+
+// Your existing imports and code
+import { headers } from "next/headers"
 import { type NextRequest, NextResponse } from "next/server"
 import { verifyToken } from "@/lib/auth"
 import getMongoClient from "@/lib/mongodb"
