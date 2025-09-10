@@ -63,7 +63,7 @@ export default function AnnotatePage() {
     }
   }, [submissionId, router, toast])
 
-  const handleSaveAnnotations = async (annotations: Annotation[], imageDataUrl: string) => {
+  const handleSaveAnnotations = async (annotations: any[], imageDataUrl: string) => {
     try {
       const token = localStorage.getItem("token")
 
@@ -186,7 +186,6 @@ export default function AnnotatePage() {
         {/* Annotation Interface */}
         <AnnotationCanvas
           imageUrl={submission.originalImageUrl}
-          submissionId={submissionId}
           existingAnnotations={submission.annotationData || []}
           onSave={handleSaveAnnotations}
         />

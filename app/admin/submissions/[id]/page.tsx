@@ -287,7 +287,7 @@ export default function SubmissionDetailPage() {
                 </div>
               )}
             </div>
-          </C</CardContent>
+          </CardContent>
         </Card>
       </main>
     </div>
