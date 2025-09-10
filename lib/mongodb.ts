@@ -15,8 +15,15 @@ function getMongoClient(): Promise<MongoClient> {
   const uri = process.env.MONGODB_URI
   const options = {
     maxPoolSize: 10,
-    serverSelectionTimeoutMS: 5000,
-    socketTimeoutMS: 45000
+    serverSelectionTimeoutMS: 10000, // Increased timeout
+    socketTimeoutMS: 45000,
+    connectTimeoutMS: 10000,
+    // SSL/TLS options for Vercel serverless
+    tls: true,
+    tlsInsecure: false,
+    // Additional options for better serverless compatibility
+    retryWrites: true,
+    w: 'majority'
   }
 
   if (process.env.NODE_ENV === "development") {
