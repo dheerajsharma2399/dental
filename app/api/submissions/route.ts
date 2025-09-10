@@ -41,10 +41,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Create uploads directory if it doesn't exist
-    const uploadsDir = join(process.cwd(), "public", "uploads")
-    if (!existsSync(uploadsDir)) {
-      await mkdir(uploadsDir, { recursive: true })
-    }
+    
 
     const fileName = storage.generateFileName(imageFile.name, "submission-")
     const imageUrl = await storage.uploadFile(imageFile, fileName, "submissions")
