@@ -1,4 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
+
+export const dynamic = 'force-dynamic'
 import { verifyToken } from "@/lib/auth"
 import getMongoClient from "@/lib/mongodb"
 import type { User } from "@/lib/User"
