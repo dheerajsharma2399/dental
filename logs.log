@@ -1,0 +1,26 @@
+Database initialization error: MongoParseError: option buffermaxentries is not supported
+    at parseOptions (/var/task/node_modules/mongodb/lib/connection_string.js:273:15)
+    at new MongoClient (/var/task/node_modules/mongodb/lib/mongo_client.js:67:61)
+    at o (/var/task/.next/server/app/api/auth/login/route.js:1:2631)
+    at l.connect (/var/task/.next/server/app/api/init-db/route.js:1:797)
+    at l.initializeDatabase (/var/task/.next/server/app/api/init-db/route.js:1:914)
+    at u (/var/task/.next/server/app/api/init-db/route.js:1:2879)
+    at /var/task/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:38417
+    at /var/task/node_modules/next/dist/server/lib/trace/tracer.js:140:36
+    at NoopContextManager.with (/var/task/node_modules/next/dist/compiled/@opentelemetry/api/index.js:1:7124)
+    at ContextAPI.with (/var/task/node_modules/next/dist/compiled/@opentelemetry/api/index.js:1:580) {
+  errorLabelSet: Set(0) {}
+}
+2025-09-10T21:16:17.630Z [error] Login error: MongoParseError: option buffermaxentries is not supported
+    at parseOptions (/var/task/node_modules/mongodb/lib/connection_string.js:273:15)
+    at new MongoClient (/var/task/node_modules/mongodb/lib/mongo_client.js:67:61)
+    at o (/var/task/.next/server/app/api/auth/login/route.js:1:2631)
+    at d (/var/task/.next/server/app/api/auth/login/route.js:1:839)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async /var/task/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:38411
+    at async e_.execute (/var/task/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:27880)
+    at async e_.handle (/var/task/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:39943)
+    at async en (/var/task/node_modules/next/dist/compiled/next-server/server.runtime.prod.js:16:25561)
+    at async ea.responseCache.get.routeKind (/var/task/node_modules/next/dist/compiled/next-server/server.runtime.prod.js:17:1028) {
+  errorLabelSet: Set(0) {}
+}

@@ -17,8 +17,7 @@ function getMongoClient(): Promise<MongoClient> {
     // Minimal configuration for maximum compatibility
     maxPoolSize: 1,
     serverSelectionTimeoutMS: 30000,
-    socketTimeoutMS: 0,
-    bufferMaxEntries: 0
+    socketTimeoutMS: 0
   }
 
   if (process.env.NODE_ENV === "development") {
