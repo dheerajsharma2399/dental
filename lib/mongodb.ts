@@ -23,7 +23,7 @@ function getMongoClient(): Promise<MongoClient> {
     tlsInsecure: false,
     // Additional options for better serverless compatibility
     retryWrites: true,
-    w: 'majority'
+    w: 'majority' as const
   }
 
   if (process.env.NODE_ENV === "development") {
