@@ -18,6 +18,7 @@ export function generateToken(user: UserWithoutPassword): string {
       userId: user._id,
       email: user.email,
       role: user.role,
+      patientId: user.patientId,
     },
     JWT_SECRET,
     { expiresIn: "7d" },

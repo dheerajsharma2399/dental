@@ -9,6 +9,12 @@ import { ArrowLeft, FileText } from "lucide-react"
 import type { Submission } from "@/lib/Submission"
 import Link from "next/link"
 
+// A basic interface for Konva annotation objects
+interface Annotation {
+  attrs: Record<string, any>;
+  className: string;
+}
+
 export default function AnnotatePage() {
   const params = useParams()
   const router = useRouter()
@@ -40,6 +46,7 @@ export default function AnnotatePage() {
           router.push("/admin/dashboard")
         }
       } catch (error) {
+        console.error("Error fetching submission:", error);
         toast({
           title: "Error",
           description: "An error occurred while fetching submission",
@@ -56,7 +63,7 @@ export default function AnnotatePage() {
     }
   }, [submissionId, router, toast])
 
-  const handleSaveAnnotations = async (annotations: any[], imageDataUrl: string) => {
+  const handleSaveAnnotations = async (annotations: Annotation[], imageDataUrl: string) => {
     try {
       const token = localStorage.getItem("token")
 

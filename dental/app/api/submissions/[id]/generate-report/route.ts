@@ -8,6 +8,14 @@ import { storage } from "@/lib/storage"
 import { readFile } from "fs/promises"
 import { join } from "path"
 import { tmpdir } from "os"
+import { JwtPayload } from "jsonwebtoken"
+
+interface DecodedToken extends JwtPayload {
+  userId: string;
+  email: string;
+  role: string;
+  patientId?: string;
+}
 
 export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -18,8 +26,8 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const decoded = verifyToken(token)
-    if (!decoded || (decoded as any).role !== "admin") {
+    const decoded = verifyToken(token) as DecodedToken | null
+    if (!decoded || decoded.role !== "admin") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 

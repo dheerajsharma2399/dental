@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { database } from "@/lib/database"
 
-export async function POST(request: NextRequest) {
+export async function POST(_request: NextRequest) {
   try {
     // Initialize database with indexes and default users
     await database.initializeDatabase()

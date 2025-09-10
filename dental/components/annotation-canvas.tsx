@@ -12,7 +12,7 @@ import { Square, Circle, ArrowRight, Pencil, Eraser, Save, Undo, Palette, Downlo
 interface AnnotationTool {
   id: string
   name: string
-  icon: React.ComponentType<any>
+  icon: React.ComponentType<{ className?: string, style?: { color: string } }>
   color: string
   description: string
 }
@@ -31,7 +31,6 @@ interface AnnotationData {
 
 interface AnnotationCanvasProps {
   imageUrl: string
-  submissionId: string
   existingAnnotations?: AnnotationData[]
   onSave: (annotations: AnnotationData[], imageDataUrl: string) => void
 }
@@ -81,7 +80,7 @@ const annotationTools: AnnotationTool[] = [
   },
 ]
 
-export function AnnotationCanvas({ imageUrl, submissionId, existingAnnotations = [], onSave }: AnnotationCanvasProps) {
+export function AnnotationCanvas({ imageUrl, existingAnnotations = [], onSave }: AnnotationCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [selectedTool, setSelectedTool] = useState<string>("rectangle")
   const [annotations, setAnnotations] = useState<AnnotationData[]>(existingAnnotations)
@@ -94,29 +93,6 @@ export function AnnotationCanvas({ imageUrl, submissionId, existingAnnotations =
   const { toast } = useToast()
 
   const image = useRef<HTMLImageElement>(new Image())
-
-  useEffect(() => {
-    const img = image.current
-    img.onload = () => {
-      setImageLoaded(true)
-      // Calculate canvas size maintaining aspect ratio
-      const maxWidth = 800
-      const maxHeight = 600
-      const aspectRatio = img.width / img.height
-
-      let newWidth = maxWidth
-      let newHeight = maxWidth / aspectRatio
-
-      if (newHeight > maxHeight) {
-        newHeight = maxHeight
-        newWidth = maxHeight * aspectRatio
-      }
-
-      setCanvasSize({ width: newWidth, height: newHeight })
-      drawCanvas()
-    }
-    img.src = imageUrl
-  }, [imageUrl])
 
   const drawCanvas = useCallback(() => {
     const canvas = canvasRef.current
@@ -166,6 +142,29 @@ export function AnnotationCanvas({ imageUrl, submissionId, existingAnnotations =
       }
     })
   }, [annotations, imageLoaded])
+
+  useEffect(() => {
+    const img = image.current
+    img.onload = () => {
+      setImageLoaded(true)
+      // Calculate canvas size maintaining aspect ratio
+      const maxWidth = 800
+      const maxHeight = 600
+      const aspectRatio = img.width / img.height
+
+      let newWidth = maxWidth
+      let newHeight = maxWidth / aspectRatio
+
+      if (newHeight > maxHeight) {
+        newHeight = maxHeight
+        newWidth = maxHeight * aspectRatio
+      }
+
+      setCanvasSize({ width: newWidth, height: newHeight })
+      drawCanvas()
+    }
+    img.src = imageUrl
+  }, [imageUrl, drawCanvas])
 
   const drawArrow = (
     ctx: CanvasRenderingContext2D,
@@ -332,6 +331,7 @@ export function AnnotationCanvas({ imageUrl, submissionId, existingAnnotations =
         description: "Your annotations have been saved successfully",
       })
     } catch (error) {
+      console.error("Save failed:", error)
       toast({
         title: "Save failed",
         description: "Failed to save annotations",

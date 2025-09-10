@@ -1,6 +1,7 @@
 "use client"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { useParams, useRouter } from "next/navigation"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -20,7 +21,7 @@ export default function SubmissionDetailPage() {
 
   const submissionId = params.id as string
 
-  const fetchSubmission = async () => {
+  const fetchSubmission = useCallback(async () => {
     try {
       const token = localStorage.getItem("token")
       const response = await fetch(`/api/submissions/${submissionId}`, {
@@ -41,6 +42,7 @@ export default function SubmissionDetailPage() {
         router.push("/admin/dashboard")
       }
     } catch (error) {
+      console.error("Error fetching submission:", error)
       toast({
         title: "Error",
         description: "An error occurred while fetching submission",
@@ -50,15 +52,15 @@ export default function SubmissionDetailPage() {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [submissionId, router, toast])
 
   useEffect(() => {
     if (submissionId) {
       fetchSubmission()
     }
-  }, [submissionId, router, toast])
+  }, [submissionId, fetchSubmission])
 
-  const handleReportGenerated = (reportUrl: string) => {
+  const handleReportGenerated = () => {
     // Refresh submission data to get updated status
     fetchSubmission()
   }
@@ -188,21 +190,29 @@ export default function SubmissionDetailPage() {
             <CardContent className="space-y-4">
               <div>
                 <p className="text-sm font-medium text-muted-foreground mb-2">Original Image</p>
-                <img
-                  src={submission.originalImageUrl || "/placeholder.svg"}
-                  alt="Patient dental image"
-                  className="w-full h-64 object-cover rounded-lg border"
-                />
+                <div className="relative w-full h-64">
+                  <Image
+                    src={submission.originalImageUrl || "/placeholder.svg"}
+                    alt="Patient dental image"
+                    layout="fill"
+                    objectFit="cover"
+                    className="rounded-lg border"
+                  />
+                </div>
               </div>
 
               {submission.annotatedImageUrl && (
                 <div>
                   <p className="text-sm font-medium text-muted-foreground mb-2">Annotated Image</p>
-                  <img
-                    src={submission.annotatedImageUrl || "/placeholder.svg"}
-                    alt="Annotated dental image"
-                    className="w-full h-64 object-cover rounded-lg border"
-                  />
+                  <div className="relative w-full h-64">
+                    <Image
+                      src={submission.annotatedImageUrl || "/placeholder.svg"}
+                      alt="Annotated dental image"
+                      layout="fill"
+                      objectFit="cover"
+                      className="rounded-lg border"
+                    />
+                  </div>
                 </div>
               )}
 
@@ -277,7 +287,7 @@ export default function SubmissionDetailPage() {
                 </div>
               )}
             </div>
-          </CardContent>
+          </C</CardContent>
         </Card>
       </main>
     </div>

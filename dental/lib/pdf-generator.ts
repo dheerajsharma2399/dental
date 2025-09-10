@@ -1,15 +1,19 @@
 import PDFDocument from "pdfkit"
-import { createWriteStream, readFileSync } from "fs"
-import { join } from "path"
+import { createWriteStream } from "fs"
 import type { Submission } from "./models/Submission"
 
-interface ReportData extends Submission {
-  findings: string[]
-  recommendations: string[]
+// Helper to fetch an image from a URL and return as a Buffer
+async function fetchImage(url: string): Promise<Buffer> {
+  const response = await fetch(url)
+  if (!response.ok) {
+    throw new Error(`Failed to fetch image: ${response.statusText}`)
+  }
+  const arrayBuffer = await response.arrayBuffer()
+  return Buffer.from(arrayBuffer)
 }
 
 export async function generateDentalReport(submission: Submission, outputPath: string): Promise<void> {
-  return new Promise((resolve, reject) => {
+  return new Promise(async (resolve, reject) => {
     try {
       const doc = new PDFDocument({ margin: 50, size: "A4" })
       const stream = createWriteStream(outputPath)
@@ -37,28 +41,24 @@ export async function generateDentalReport(submission: Submission, outputPath: s
       try {
         // Original Image
         if (submission.originalImageUrl) {
-          const originalImagePath = join(process.cwd(), "public", submission.originalImageUrl)
-          if (readFileSync(originalImagePath)) {
-            doc.text("Original Image:", { fontSize: 12 })
-            doc.image(originalImagePath, {
-              fit: [200, 150],
-              align: "left",
-            })
-            doc.moveDown(1)
-          }
+          const imageBuffer = await fetchImage(submission.originalImageUrl)
+          doc.text("Original Image:", { fontSize: 12 })
+          doc.image(imageBuffer, {
+            fit: [200, 150],
+            align: "left",
+          })
+          doc.moveDown(1)
         }
 
         // Annotated Image
         if (submission.annotatedImageUrl) {
-          const annotatedImagePath = join(process.cwd(), "public", submission.annotatedImageUrl)
-          if (readFileSync(annotatedImagePath)) {
-            doc.text("Annotated Image:", { fontSize: 12 })
-            doc.image(annotatedImagePath, {
-              fit: [200, 150],
-              align: "left",
-            })
-            doc.moveDown(1)
-          }
+          const annotatedImageBuffer = await fetchImage(submission.annotatedImageUrl)
+          doc.text("Annotated Image:", { fontSize: 12 })
+          doc.image(annotatedImageBuffer, {
+            fit: [200, 150],
+            align: "left",
+          })
+          doc.moveDown(1)
         }
       } catch (imageError) {
         console.warn("Could not load images for PDF:", imageError)

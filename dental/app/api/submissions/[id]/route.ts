@@ -3,6 +3,14 @@ import { verifyToken } from "@/lib/auth"
 import getMongoClient from "@/lib/mongodb"
 import type { Submission } from "@/lib/Submission"
 import { ObjectId } from "mongodb"
+import { JwtPayload } from "jsonwebtoken"
+
+interface DecodedToken extends JwtPayload {
+  userId: string;
+  email: string;
+  role: string;
+  patientId?: string;
+}
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -13,7 +21,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const decoded = verifyToken(token)
+    const decoded = verifyToken(token) as DecodedToken | null
     if (!decoded) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
@@ -34,9 +42,9 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     }
 
     // Check permissions
-    if ((decoded as any).role === "patient") {
+    if (decoded.role === "patient") {
       // Patients can only view their own submissions
-      if (submission.patientId !== (decoded as any).patientId && submission.patientEmail !== (decoded as any).email) {
+      if (submission.patientId !== decoded.patientId && submission.patientEmail !== decoded.email) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
       }
     }

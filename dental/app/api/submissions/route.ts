@@ -6,6 +6,14 @@ import { mkdir } from "fs/promises"
 import { join } from "path"
 import { existsSync } from "fs"
 import { storage } from "@/lib/storage"
+import { JwtPayload } from "jsonwebtoken"
+
+interface DecodedToken extends JwtPayload {
+  userId: string;
+  email: string;
+  role: string;
+  patientId?: string;
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -16,8 +24,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const decoded = verifyToken(token)
-    if (!decoded || (decoded as any).role !== "patient") {
+    const decoded = verifyToken(token) as DecodedToken | null
+    if (!decoded || decoded.role !== "patient") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -81,7 +89,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const decoded = verifyToken(token)
+    const decoded = verifyToken(token) as DecodedToken | null
     if (!decoded) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
@@ -91,9 +99,9 @@ export async function GET(request: NextRequest) {
     const submissions = db.collection<Submission>("submissions")
 
     let query = {}
-    if ((decoded as any).role === "patient") {
+    if (decoded.role === "patient") {
       // Patients can only see their own submissions
-      query = { patientId: (decoded as any).patientId || (decoded as any).userId }
+      query = { patientId: decoded.patientId || decoded.userId }
     }
     // Admins can see all submissions (no filter)
 

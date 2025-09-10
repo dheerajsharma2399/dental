@@ -46,6 +46,7 @@ export default function HomePage() {
         })
       }
     } catch (error) {
+      console.error("Database initialization error:", error);
       toast({
         title: "Error",
         description: "Failed to initialize database",

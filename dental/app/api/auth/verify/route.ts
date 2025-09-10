@@ -2,6 +2,13 @@ import { type NextRequest, NextResponse } from "next/server"
 import { verifyToken } from "@/lib/auth"
 import getMongoClient from "@/lib/mongodb"
 import type { User } from "@/lib/User"
+import { JwtPayload } from "jsonwebtoken"
+
+interface DecodedToken extends JwtPayload {
+  userId: string;
+  email: string;
+  role: string;
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -21,7 +28,7 @@ export async function GET(request: NextRequest) {
     const db = client.db("dental_screening")
     const users = db.collection<User>("users")
 
-    const user = await users.findOne({ _id: (decoded as any).userId })
+    const user = await users.findOne({ _id: (decoded as DecodedToken).userId })
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 })
     }

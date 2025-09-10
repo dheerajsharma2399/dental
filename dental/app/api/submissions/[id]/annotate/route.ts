@@ -4,6 +4,14 @@ import getMongoClient from "@/lib/mongodb"
 import type { Submission } from "@/lib/Submission"
 import { ObjectId } from "mongodb"
 import { storage } from "@/lib/storage"
+import { JwtPayload } from "jsonwebtoken"
+
+interface DecodedToken extends JwtPayload {
+  userId: string;
+  email: string;
+  role: string;
+  patientId?: string;
+}
 
 export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -14,8 +22,8 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const decoded = verifyToken(token)
-    if (!decoded || (decoded as any).role !== "admin") {
+    const decoded = verifyToken(token) as DecodedToken | null
+    if (!decoded || decoded.role !== "admin") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 

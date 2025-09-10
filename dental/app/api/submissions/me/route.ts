@@ -2,6 +2,14 @@ import { type NextRequest, NextResponse } from "next/server"
 import { verifyToken } from "@/lib/auth"
 import getMongoClient from "@/lib/mongodb"
 import type { Submission } from "@/lib/Submission"
+import { JwtPayload } from "jsonwebtoken"
+
+interface DecodedToken extends JwtPayload {
+  userId: string;
+  email: string;
+  role: string;
+  patientId?: string;
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -12,8 +20,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const decoded = verifyToken(token)
-    if (!decoded || (decoded as any).role !== "patient") {
+    const decoded = verifyToken(token) as DecodedToken | null
+    if (!decoded || decoded.role !== "patient") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -24,7 +32,7 @@ export async function GET(request: NextRequest) {
     // Get submissions for the current patient
     const patientSubmissions = await submissions
       .find({
-        $or: [{ patientId: (decoded as any).patientId }, { patientEmail: (decoded as any).email }],
+        $or: [{ patientId: decoded.patientId }, { patientEmail: decoded.email }],
       })
       .sort({ createdAt: -1 })
       .toArray()
