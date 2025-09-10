@@ -1,18 +1,21 @@
-// lib/pdf-generator.ts - Fixed version for Vercel
-import PDFDocument from "pdfkit"
-import { createWriteStream } from "fs"
-import { writeFile } from "fs/promises"
+// Alternative Solution: Replace PDFKit with jsPDF for better Vercel compatibility
+// First install: npm install jspdf html2canvas
+
+// lib/pdf-generator-jspdf.ts
+import { jsPDF } from 'jspdf'
 import type { Submission } from "./Submission"
 
-// Helper to fetch an image from a URL and return as a Buffer
-async function fetchImage(url: string): Promise<Buffer> {
+// Helper to convert image URL to base64
+async function getImageAsBase64(url: string): Promise<string> {
   try {
     const response = await fetch(url)
-    if (!response.ok) {
-      throw new Error(`Failed to fetch image: ${response.statusText}`)
-    }
+    if (!response.ok) throw new Error(`Failed to fetch: ${response.statusText}`)
+    
     const arrayBuffer = await response.arrayBuffer()
-    return Buffer.from(arrayBuffer)
+    const base64 = Buffer.from(arrayBuffer).toString('base64')
+    const mimeType = response.headers.get('content-type') || 'image/jpeg'
+    
+    return `data:${mimeType};base64,${base64}`
   } catch (error) {
     console.warn(`Could not fetch image from ${url}:`, error)
     throw error
@@ -20,184 +23,144 @@ async function fetchImage(url: string): Promise<Buffer> {
 }
 
 export async function generateDentalReport(submission: Submission, outputPath: string): Promise<void> {
-  return new Promise(async (resolve, reject) => {
-    try {
-      // Create PDF with minimal font configuration for Vercel compatibility
-      const doc = new PDFDocument({ 
-        margin: 50, 
-        size: "A4",
-        // Don't specify fonts - use built-in ones
-        info: {
-          Title: `Dental Report - ${submission.patientName}`,
-          Author: 'OralVis Healthcare',
-          Subject: 'Dental Screening Report'
-        }
-      })
+  try {
+    // Create new PDF document
+    const pdf = new jsPDF()
+    let currentY = 20
 
-      // For Vercel, we need to write directly to a buffer or file
-      const chunks: Buffer[] = []
-      
-      doc.on('data', (chunk) => chunks.push(chunk))
-      doc.on('end', async () => {
-        try {
-          const pdfBuffer = Buffer.concat(chunks)
-          await writeFile(outputPath, pdfBuffer)
-          resolve()
-        } catch (writeError) {
-          reject(writeError)
-        }
-      })
-      
-      doc.on('error', (error) => reject(error))
-
-      // Header - Use built-in fonts only
-      doc.fontSize(24).fillColor("#1e40af").text("Oral Health Screening", { align: "center" })
-      doc.fontSize(20).fillColor("#1e40af").text("Report", { align: "center" })
-      doc.moveDown(1)
-
-      // Patient Information Section
-      doc.fontSize(16).fillColor("#000000").text("Patient Information:")
-      doc.moveTo(doc.x, doc.y).lineTo(doc.x + 200, doc.y).stroke() // Underline
-      doc.moveDown(0.5)
-
-      doc.fontSize(12)
-      doc.text(`Name: ${submission.patientName}`)
-      doc.text(`Patient ID: ${submission.patientId}`)
-      doc.text(`Email: ${submission.patientEmail}`)
-      doc.text(`Date: ${new Date(submission.uploadDate).toLocaleDateString()}`)
-      doc.moveDown(1)
-
-      // Images Section
-      doc.fontSize(16).text("Dental Images:")
-      doc.moveTo(doc.x, doc.y).lineTo(doc.x + 150, doc.y).stroke() // Underline
-      doc.moveDown(0.5)
-
-      let imagesAdded = false
-
-      try {
-        // Original Image
-        if (submission.originalImageUrl) {
-          try {
-            const imageBuffer = await fetchImage(submission.originalImageUrl)
-            doc.fontSize(12).text("Original Image:")
-            doc.moveDown(0.3)
-            doc.image(imageBuffer, {
-              fit: [200, 150],
-              align: 'left'
-            })
-            doc.moveDown(1)
-            imagesAdded = true
-          } catch (imgError) {
-            console.warn("Could not load original image:", imgError)
-            doc.fontSize(12).text("Original Image: Could not be loaded")
-            doc.moveDown(1)
-          }
-        }
-
-        // Annotated Image
-        if (submission.annotatedImageUrl) {
-          try {
-            const annotatedImageBuffer = await fetchImage(submission.annotatedImageUrl)
-            doc.fontSize(12).text("Annotated Image:")
-            doc.moveDown(0.3)
-            doc.image(annotatedImageBuffer, {
-              fit: [200, 150],
-              align: 'left'
-            })
-            doc.moveDown(1)
-            imagesAdded = true
-          } catch (imgError) {
-            console.warn("Could not load annotated image:", imgError)
-            doc.fontSize(12).text("Annotated Image: Could not be loaded")
-            doc.moveDown(1)
-          }
-        }
-
-        if (!imagesAdded) {
-          doc.text("Images could not be loaded in this report.")
-          doc.moveDown(1)
-        }
-      } catch (imageError) {
-        console.warn("Error processing images:", imageError)
-        doc.text("Images could not be loaded in this report.")
-        doc.moveDown(1)
-      }
-
-      // Add new page for analysis if we have content
-      if (doc.y > doc.page.height - 200) {
-        doc.addPage()
-      }
-
-      // Screening Report Section
-      doc.fontSize(16).text("SCREENING REPORT:")
-      doc.moveTo(doc.x, doc.y).lineTo(doc.x + 180, doc.y).stroke() // Underline
-      doc.moveDown(0.5)
-
-      // Analysis based on annotations
-      const findings = analyzeAnnotations(submission.annotationData || [])
-
-      if (findings.length > 0) {
-        doc.fontSize(12)
-        findings.forEach((finding) => {
-          // Create colored bullet point
-          doc.fillColor(finding.color || "#000000")
-          doc.circle(doc.x, doc.y + 6, 3).fill()
-          
-          doc.fillColor("#000000")
-          doc.text(`  ${finding.label} (${finding.count} occurrence${finding.count > 1 ? 's' : ''})`, doc.x + 10, doc.y)
-          doc.moveDown(0.5)
-        })
-      } else {
-        doc.fontSize(12).text("No specific findings annotated in the images.")
-      }
-
-      doc.moveDown(1)
-
-      // Treatment Recommendations
-      doc.fontSize(16).text("TREATMENT RECOMMENDATIONS:")
-      doc.moveTo(doc.x, doc.y).lineTo(doc.x + 250, doc.y).stroke() // Underline
-      doc.moveDown(0.5)
-
-      const recommendations = getRecommendations(findings)
-      doc.fontSize(12)
-      
-      if (recommendations.length > 0) {
-        recommendations.forEach((rec, index) => {
-          doc.text(`${index + 1}. ${rec.condition}:`, { continued: false })
-          doc.text(`   ${rec.treatment}`, { indent: 20 })
-          doc.moveDown(0.5)
-        })
-      } else {
-        doc.text("General recommendations:")
-        doc.text("• Maintain regular oral hygiene routine")
-        doc.text("• Schedule regular dental check-ups every 6 months")
-        doc.text("• Consult with a dental professional for comprehensive evaluation")
-      }
-
-      // Patient Notes
-      if (submission.note && submission.note.trim()) {
-        doc.moveDown(1)
-        doc.fontSize(16).text("PATIENT NOTES:")
-        doc.moveTo(doc.x, doc.y).lineTo(doc.x + 150, doc.y).stroke() // Underline
-        doc.moveDown(0.5)
-        doc.fontSize(12).text(submission.note)
-      }
-
-      // Footer
-      doc.moveDown(2)
-      doc.fontSize(10).fillColor("#666666")
-      doc.text("This report is generated by OralVis Healthcare AI system.", { align: "center" })
-      doc.text("Please consult with a dental professional for proper diagnosis and treatment.", { align: "center" })
-      doc.text(`Report generated on: ${new Date().toLocaleString()}`, { align: "center" })
-
-      // End the document
-      doc.end()
-
-    } catch (error) {
-      console.error("PDF generation error:", error)
-      reject(error)
+    // Helper function to add text and update Y position
+    const addText = (text: string, x: number, fontSize: number = 12, style: 'normal' | 'bold' = 'normal') => {
+      pdf.setFontSize(fontSize)
+      pdf.setFont('helvetica', style)
+      pdf.text(text, x, currentY)
+      currentY += fontSize * 0.4 + 2
     }
-  })
+
+    // Helper function to add line
+    const addLine = (x1: number, y1: number, x2: number, y2: number) => {
+      pdf.line(x1, y1, x2, y2)
+      currentY += 5
+    }
+
+    // Header
+    pdf.setTextColor(30, 64, 175) // Blue color
+    addText('Oral Health Screening Report', 20, 24, 'bold')
+    pdf.setTextColor(0, 0, 0) // Reset to black
+    currentY += 10
+
+    // Patient Information
+    addText('Patient Information:', 20, 16, 'bold')
+    addLine(20, currentY - 2, 120, currentY - 2)
+    
+    addText(`Name: ${submission.patientName}`, 20, 12)
+    addText(`Patient ID: ${submission.patientId}`, 20, 12)
+    addText(`Email: ${submission.patientEmail}`, 20, 12)
+    addText(`Date: ${new Date(submission.uploadDate).toLocaleDateString()}`, 20, 12)
+    currentY += 10
+
+    // Images Section
+    addText('Dental Images:', 20, 16, 'bold')
+    addLine(20, currentY - 2, 100, currentY - 2)
+    
+    try {
+      // Original Image
+      if (submission.originalImageUrl) {
+        try {
+          const originalImageBase64 = await getImageAsBase64(submission.originalImageUrl)
+          addText('Original Image:', 20, 12)
+          pdf.addImage(originalImageBase64, 'JPEG', 20, currentY, 80, 60)
+          currentY += 70
+        } catch (error) {
+          addText('Original Image: Could not be loaded', 20, 12)
+        }
+      }
+
+      // Annotated Image
+      if (submission.annotatedImageUrl) {
+        try {
+          const annotatedImageBase64 = await getImageAsBase64(submission.annotatedImageUrl)
+          addText('Annotated Image:', 20, 12)
+          pdf.addImage(annotatedImageBase64, 'JPEG', 20, currentY, 80, 60)
+          currentY += 70
+        } catch (error) {
+          addText('Annotated Image: Could not be loaded', 20, 12)
+        }
+      }
+    } catch (error) {
+      addText('Images could not be loaded in this report.', 20, 12)
+    }
+
+    // Add new page if needed
+    if (currentY > 250) {
+      pdf.addPage()
+      currentY = 20
+    }
+
+    // Analysis Section
+    addText('SCREENING REPORT:', 20, 16, 'bold')
+    addLine(20, currentY - 2, 130, currentY - 2)
+
+    const findings = analyzeAnnotations(submission.annotationData || [])
+    if (findings.length > 0) {
+      findings.forEach((finding) => {
+        addText(`• ${finding.label} (${finding.count} occurrence${finding.count > 1 ? 's' : ''})`, 25, 12)
+      })
+    } else {
+      addText('No specific findings annotated in the images.', 20, 12)
+    }
+
+    currentY += 10
+
+    // Treatment Recommendations
+    addText('TREATMENT RECOMMENDATIONS:', 20, 16, 'bold')
+    addLine(20, currentY - 2, 160, currentY - 2)
+
+    const recommendations = getRecommendations(findings)
+    if (recommendations.length > 0) {
+      recommendations.forEach((rec, index) => {
+        addText(`${index + 1}. ${rec.condition}:`, 20, 12, 'bold')
+        // Split long treatment text
+        const treatmentLines = pdf.splitTextToSize(rec.treatment, 160)
+        treatmentLines.forEach((line: string) => {
+          addText(`   ${line}`, 25, 11)
+        })
+        currentY += 5
+      })
+    } else {
+      addText('General recommendations:', 20, 12, 'bold')
+      addText('• Maintain regular oral hygiene routine', 25, 11)
+      addText('• Schedule regular dental check-ups every 6 months', 25, 11)
+      addText('• Consult with a dental professional for comprehensive evaluation', 25, 11)
+    }
+
+    // Patient Notes
+    if (submission.note && submission.note.trim()) {
+      currentY += 10
+      addText('PATIENT NOTES:', 20, 16, 'bold')
+      addLine(20, currentY - 2, 100, currentY - 2)
+      
+      const noteLines = pdf.splitTextToSize(submission.note, 160)
+      noteLines.forEach((line: string) => {
+        addText(line, 20, 11)
+      })
+    }
+
+    // Footer
+    currentY = pdf.internal.pageSize.height - 30
+    pdf.setFontSize(8)
+    pdf.setTextColor(100, 100, 100)
+    pdf.text('This report is generated by OralVis Healthcare AI system.', 20, currentY)
+    pdf.text('Please consult with a dental professional for proper diagnosis and treatment.', 20, currentY + 8)
+    pdf.text(`Report generated on: ${new Date().toLocaleString()}`, 20, currentY + 16)
+
+    // Save the PDF
+    const pdfBuffer = Buffer.from(pdf.output('arraybuffer'))
+    await require('fs/promises').writeFile(outputPath, pdfBuffer)
+
+  } catch (error) {
+    console.error('PDF generation error:', error)
+    throw error
+  }
 }
 
 function analyzeAnnotations(annotations: any[]): Array<{ label: string; color: string; count: number }> {
@@ -208,7 +171,6 @@ function analyzeAnnotations(annotations: any[]): Array<{ label: string; color: s
   }
 
   annotations.forEach((annotation) => {
-    // Handle different annotation formats
     const key = annotation.label || annotation.type || annotation.className || 'Unknown Finding'
     const color = annotation.color || annotation.attrs?.stroke || annotation.attrs?.fill || "#000000"
     

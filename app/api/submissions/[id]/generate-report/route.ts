@@ -1,7 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { verifyToken } from "@/lib/auth"
 import getMongoClient from "@/lib/mongodb"
-import { generateDentalReport } from "@/lib/pdf-generator"
+// In app/api/submissions/[id]/generate-report/route.ts
+import { generateDentalReport } from "@/lib/pdf-generator-jspdf" // Use the jsPDF version
 import type { Submission } from "@/lib/Submission"
 import { ObjectId } from "mongodb"
 import { storage } from "@/lib/storage"
