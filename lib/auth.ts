@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken"
 import bcrypt from "bcryptjs"
-import type { UserWithoutPassword } from "./models/User"
+import type { UserWithoutPassword } from "./User"
 
 // Function to lazily get JWT_SECRET
 function getJWTSecret(): string {

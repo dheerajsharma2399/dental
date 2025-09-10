@@ -12,7 +12,7 @@ import { Square, Circle, ArrowRight, Pencil, Eraser, Save, Undo, Palette, Downlo
 interface AnnotationTool {
   id: string
   name: string
-  icon: React.ComponentType<{ className?: string, style?: { color: string } }>
+  icon: any
   color: string
   description: string
 }

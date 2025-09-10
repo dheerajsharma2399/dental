@@ -110,7 +110,7 @@ export const createStorageInstance = (): FileStorage => {
       },
     }
 
-    if (!config.s3.bucket || !config.s3.accessKeyId || !config.s3.secretAccessKey) {
+          if (!config.s3 || !config.s3.bucket || !config.s3.accessKeyId || !config.s3.secretAccessKey) {
       console.warn("S3 configuration incomplete, falling back to local storage")
       return new FileStorage({ provider: "local" })
     }

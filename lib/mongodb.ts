@@ -16,10 +16,7 @@ function getMongoClient(): Promise<MongoClient> {
   const options = {
     maxPoolSize: 10,
     serverSelectionTimeoutMS: 5000,
-    socketTimeoutMS: 45000,
-    bufferMaxEntries: 0,
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
+    socketTimeoutMS: 45000
   }
 
   if (process.env.NODE_ENV === "development") {

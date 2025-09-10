@@ -1,6 +1,6 @@
 import PDFDocument from "pdfkit"
 import { createWriteStream } from "fs"
-import type { Submission } from "./models/Submission"
+import type { Submission } from "./Submission"
 
 // Helper to fetch an image from a URL and return as a Buffer
 async function fetchImage(url: string): Promise<Buffer> {
@@ -42,10 +42,9 @@ export async function generateDentalReport(submission: Submission, outputPath: s
         // Original Image
         if (submission.originalImageUrl) {
           const imageBuffer = await fetchImage(submission.originalImageUrl)
-          doc.text("Original Image:", { fontSize: 12 })
+          doc.fontSize(12).text("Original Image:")
           doc.image(imageBuffer, {
             fit: [200, 150],
-            align: "left",
           })
           doc.moveDown(1)
         }
@@ -53,10 +52,9 @@ export async function generateDentalReport(submission: Submission, outputPath: s
         // Annotated Image
         if (submission.annotatedImageUrl) {
           const annotatedImageBuffer = await fetchImage(submission.annotatedImageUrl)
-          doc.text("Annotated Image:", { fontSize: 12 })
+          doc.fontSize(12).text("Annotated Image:")
           doc.image(annotatedImageBuffer, {
             fit: [200, 150],
-            align: "left",
           })
           doc.moveDown(1)
         }
