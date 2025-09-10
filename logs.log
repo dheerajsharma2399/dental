@@ -1,16 +1,8 @@
-Submission creation error: Error: ENOENT: no such file or directory, mkdir '/var/task/public'
-    at async mkdir (node:internal/fs/promises:852:10)
-    at async m (/var/task/.next/server/app/api/submissions/route.js:1:1449)
-    at async /var/task/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:38411
-    at async e_.execute (/var/task/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:27880)
-    at async e_.handle (/var/task/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:39943)
-    at async en (/var/task/node_modules/next/dist/compiled/next-server/server.runtime.prod.js:16:25561)
-    at async ea.responseCache.get.routeKind (/var/task/node_modules/next/dist/compiled/next-server/server.runtime.prod.js:17:1028)
-    at async r9.renderToResponseWithComponentsImpl (/var/task/node_modules/next/dist/compiled/next-server/server.runtime.prod.js:17:508)
-    at async r9.renderPageComponent (/var/task/node_modules/next/dist/compiled/next-server/server.runtime.prod.js:17:5102)
-    at async r9.renderToResponseImpl (/var/task/node_modules/next/dist/compiled/next-server/server.runtime.prod.js:17:5680) {
-  errno: -2,
-  code: 'ENOENT',
-  syscall: 'mkdir',
-  path: '/var/task/public'
-}
+   Creating an optimized production build ...
+ ⚠ Found lockfile missing swc dependencies, run next locally to automatically patch
+Failed to compile.
+./app/api/submissions/[id]/generate-report/route.ts
+Module not found: Can't resolve '@/lib/pdf-generator-jspdf'
+https://nextjs.org/docs/messages/module-not-found
+> Build failed because of webpack errors
+Error: Command "npm run build" exited with 1
