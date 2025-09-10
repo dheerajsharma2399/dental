@@ -1,13 +1,37 @@
+require('dotenv').config()
 const { MongoClient } = require("mongodb")
 const bcrypt = require("bcryptjs")
+const fs = require('fs')
+const path = require('path')
 
 async function initializeDatabase() {
-  if (!process.env.MONGODB_URI) {
+  let mongoUri = process.env.MONGODB_URI
+
+  // Fallback to reading from .env.local directly if process.env.MONGODB_URI is problematic
+  if (!mongoUri || mongoUri.startsWith('ongodb')) {
+    try {
+      const envPath = path.resolve(process.cwd(), '.env.local')
+      const envContent = fs.readFileSync(envPath, 'utf8')
+      const match = envContent.match(/^MONGODB_URI=(.*)$/m)
+      if (match && match[1]) {
+        mongoUri = match[1].replace(/^"|"$/g, '') // Remove quotes if present
+        console.log("MONGODB_URI read directly from .env.local:", mongoUri)
+      } else {
+        console.error("MONGODB_URI not found in .env.local")
+        process.exit(1)
+      }
+    } catch (error) {
+      console.error("Error reading .env.local:", error)
+      process.exit(1)
+    }
+  }
+
+  if (!mongoUri) {
     console.error("MONGODB_URI environment variable is required")
     process.exit(1)
   }
 
-  const client = new MongoClient(process.env.MONGODB_URI)
+  const client = new MongoClient(mongoUri)
 
   try {
     await client.connect()

@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
       updatedAt: user.updatedAt,
     }
 
-    const token = generateToken(userWithoutPassword)
+    const token = await generateToken(userWithoutPassword)
 
     // Set HTTP-only cookie
     const response = NextResponse.json(

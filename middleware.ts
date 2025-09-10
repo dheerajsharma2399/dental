@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { verifyToken } from "./lib/auth"
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   console.log("[v0] Middleware processing:", pathname)
@@ -23,7 +23,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/login", request.url))
   }
 
-  const decoded = verifyToken(token)
+  const decoded = await verifyToken(token)
   if (!decoded) {
     console.log("[v0] Invalid token, redirecting to login")
     return NextResponse.redirect(new URL("/login", request.url))

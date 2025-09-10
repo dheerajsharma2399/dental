@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const decoded = verifyToken(token) as DecodedToken | null
+    const decoded = await verifyToken(token) as DecodedToken | null
     if (!decoded || decoded.role !== "patient") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
@@ -89,7 +89,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const decoded = verifyToken(token) as DecodedToken | null
+    const decoded = await verifyToken(token) as DecodedToken | null
     if (!decoded) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
