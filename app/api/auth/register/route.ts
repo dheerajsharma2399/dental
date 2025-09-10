@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import getMongoClient from "@/lib/mongodb"
-import { hashPassword } from "@/lib/auth"
+import { hashPassword } from "@/lib/server-auth"
 import type { User } from "@/lib/User"
 
 export async function POST(request: NextRequest) {

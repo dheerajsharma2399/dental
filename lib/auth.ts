@@ -1,5 +1,5 @@
 import { jwtVerify, SignJWT } from "jose"
-import bcrypt from "bcryptjs"
+
 import type { UserWithoutPassword } from "./User"
 
 // Function to lazily get JWT_SECRET as Uint8Array
@@ -35,10 +35,4 @@ export async function verifyToken(token: string): Promise<any | null> {
   }
 }
 
-export async function hashPassword(password: string): Promise<string> {
-  return bcrypt.hash(password, 12)
-}
 
-export async function comparePassword(password: string, hashedPassword: string): Promise<boolean> {
-  return bcrypt.compare(password, hashedPassword)
-}

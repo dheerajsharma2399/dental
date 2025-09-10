@@ -14,7 +14,7 @@ services:
         value: dentalhyd-uploads-123
       - key: AWS_SECRET_ACCESS_KEY
         value: YNKrUFznzLkc3Jx9njYWjm7wm+EYUTBpw3PrKbVn
-      - key: JWT_SECRET
+      - key: jwt_secret
         value: 40la3BtiNcQaTRGS0xFT7gsMF8LheqRnHWw7Vrc7XWs=
       - key: MONGODB_URI
         value: mongodb+srv://drdashgaming:dash1234@cluster0.a6zf1ni.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
@@ -22,5 +22,7 @@ services:
         value: production
       - key: PORT
         value: 3001
+      - key: JWT_SECRET
+        value: @jwt_secret
     healthCheckPath: /
     autoDeploy: true
