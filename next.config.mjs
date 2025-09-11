@@ -1,4 +1,4 @@
-// next.config.mjs - Optimized for Vercel S3 deployment
+
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -11,40 +11,46 @@ const nextConfig = {
     config.resolve.alias['@'] = path.resolve(__dirname, './');
     return config;
   },
+
   images: {
+
     // Add both domains and remotePatterns for maximum compatibility
     domains: [
       'dentalhyd-uploads-123.s3.ap-south-1.amazonaws.com',
       's3.ap-south-1.amazonaws.com'
     ],
+
+
     remotePatterns: [
       {
         protocol: 'https',
         hostname: 'dentalhyd-uploads-123.s3.ap-south-1.amazonaws.com',
-        port: '',
         pathname: '/**',
       },
+      // (optional) regionless virtual-hosted–style in case you ever use it
       {
         protocol: 'https',
-        hostname: '*.s3.ap-south-1.amazonaws.com',
-        port: '',
+        hostname: 'dentalhyd-uploads-123.s3.amazonaws.com',
         pathname: '/**',
       },
+      // (optional) path-style endpoint pattern
       {
-        protocol: 'https', 
+        protocol: 'https',
         hostname: 's3.ap-south-1.amazonaws.com',
-        port: '',
         pathname: '/dentalhyd-uploads-123/**',
-      }
+      },
     ],
+
     // Enable optimized image handling
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [16, 32, 48, 64, 96],
     minimumCacheTTL: 3600,
+    
     unoptimized: true,
+
   },
-  // Optional: Add output configuration for better Vercel compatibility
+
   output: 'standalone',
 };
 

@@ -1,13 +1,95 @@
-Failed to load resource: net::ERR_BLOCKED_BY_CLIENT
-421-4c8cd741f5ab8bb1.js:1 [Vercel Web Analytics] Failed to load script from /_vercel/insights/script.js. Be sure to enable Web Analytics for your project and deploy again. See https://vercel.com/docs/analytics/quickstart for more information.
-117-0a464e9887405c9f.js:1  Save failed: SecurityError: Failed to execute 'toDataURL' on 'HTMLCanvasElement': Tainted canvases may not be exported.
-    at L (page-1744500b2b2c10d2.js:1:4021)
-    at Object.a_ (fd9d1056-9e191f0896c1d560.js:1:72144)
-    at aR (fd9d1056-9e191f0896c1d560.js:1:72298)
-    at fd9d1056-9e191f0896c1d560.js:1:139237
-    at sF (fd9d1056-9e191f0896c1d560.js:1:139336)
-    at sM (fd9d1056-9e191f0896c1d560.js:1:139750)
-    at fd9d1056-9e191f0896c1d560.js:1:145893
-    at o4 (fd9d1056-9e191f0896c1d560.js:1:93333)
-    at iV (fd9d1056-9e191f0896c1d560.js:1:122698)
-    at sU (fd9d1056-9e191f0896c1d560.js:1:141058)
+<<<<<<< HEAD
+knsandkasnd
+=======
+<<<<<<< HEAD
+knsandkasnd
+=======
+You’re super close — a few critical tweaks:
+
+### What’s wrong in your current CORS
+
+* **`AllowedHeaders` is incorrect.** You listed `Access-Control-Allow-Origin`, which is a **response** header (server → browser). `AllowedHeaders` must list **request** headers the browser may send (e.g., `Authorization`, `Content-Type`, `x-amz-security-token`, etc.). For drawing-only `GET`s, `AllowedHeaders: ["*"]` is fine.
+* **Origins missing scheme.** `dental-ashen.vercel.app` (and the others without `https://`) won’t match. S3 needs the **full origin** string with protocol.
+* **Duplicates / placeholders.** Clean up duplicates and replace the prod placeholder with your real domain.
+
+---
+
+## Use this if you’re only **viewing + drawing** images from S3 (no browser uploads)
+
+```json
+[
+  {
+    "AllowedOrigins": [
+      "http://localhost:3000",
+      "https://dental-ashen.vercel.app",
+      "https://dental-git-working-branch-drdashgaming-4838s-projects.vercel.app",
+      "https://dental-ilyn7dfwu-drdashgaming-4838s-projects.vercel.app",
+      "https://YOUR-PRODUCTION-DOMAIN.com"
+    ],
+    "AllowedMethods": ["GET", "HEAD"],
+    "AllowedHeaders": ["*"],
+    "ExposeHeaders": ["ETag", "x-amz-request-id"],
+    "MaxAgeSeconds": 3000
+  }
+]
+```
+
+## Use this if your frontend also **uploads** directly to S3 (PUT/POST with presigned URLs)
+
+```json
+[
+  {
+    "AllowedOrigins": [
+      "http://localhost:3000",
+      "https://dental-ashen.vercel.app",
+      "https://dental-git-working-branch-drdashgaming-4838s-projects.vercel.app",
+      "https://dental-ilyn7dfwu-drdashgaming-4838s-projects.vercel.app",
+      "https://YOUR-PRODUCTION-DOMAIN.com"
+    ],
+    "AllowedMethods": ["GET", "HEAD", "PUT", "POST", "DELETE"],
+    "AllowedHeaders": [
+      "*"
+      // If you want to be strict, include exactly these:
+      // "Authorization", "Content-Type", "x-amz-date", "x-amz-security-token", "x-amz-user-agent", "x-amz-acl"
+    ],
+    "ExposeHeaders": ["ETag", "x-amz-request-id"],
+    "MaxAgeSeconds": 3000
+  }
+]
+```
+
+### Frontend (since you’re drawing to `<canvas>`)
+
+Make sure the image element is CORS-enabled **before** load:
+
+```jsx
+<img src={imageUrl} crossOrigin="anonymous" alt="submission" />
+```
+
+### CloudFront?
+
+If you’re fronting S3 with CloudFront, attach a **CORS response headers policy** (e.g., AWS-managed “CORS-With-Preflight”) or forward origin headers; otherwise the `Access-Control-*` from S3 might not reach the browser.
+
+### Quick test (after saving CORS)
+
+```bash
+curl -I "https://dentalhyd-uploads-123.s3.ap-south-1.amazonaws.com/submissions/submission-1757579916828-lns8g82kyei.png" \
+  -H "Origin: https://dental-ashen.vercel.app"
+```
+
+You should see:
+
+```
+Access-Control-Allow-Origin: https://dental-ashen.vercel.app
+```
+
+### Recap
+
+* Replace `AllowedHeaders` `["Access-Control-Allow-Origin"]` → `["*"]` (or actual request headers).
+* Ensure **all origins include `https://`**.
+* Add `crossOrigin="anonymous"` in the UI.
+* If uploading from the browser, include `PUT/POST` and keep headers permissive.
+
+If you share your exact prod domain (and whether CloudFront is in play), I’ll tailor a final one-liner config for that environment.
+>>>>>>> 615a50662a3593252f6a49acf2b5640ec3cb19e7
+>>>>>>> 8e2130da999a4eca3b6d8261c1d795f9febcdc94
