@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { verifyToken } from "@/lib/auth"
-import * as storage from "@/lib/storage"
+import { storage } from "@/lib/storage"
 import getMongoClient from "@/lib/mongodb"
 import type { Submission } from "@/lib/Submission"
 
