@@ -62,7 +62,7 @@ export class FileStorage {
   }
 
   private async uploadToLocal(file: File | Buffer, fileName: string): Promise<string> {
-    const uploadsDir = join("/tmp", "uploads")
+    const uploadsDir = join(process.cwd(), "public", "uploads")
     if (!existsSync(uploadsDir)) {
       await mkdir(uploadsDir, { recursive: true })
     }

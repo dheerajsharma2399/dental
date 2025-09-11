@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/hooks/use-toast"
 import { Download, Eye, Calendar, FileText } from "lucide-react"
+import { convertS3UriToHttps } from "@/lib/utils"
 import type { Submission } from "@/lib/Submission"
 
 export function SubmissionsList() {
@@ -132,7 +133,7 @@ export function SubmissionsList() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <img
-                  src={submission.originalImageUrl || "/placeholder.svg"}
+                  src={convertS3UriToHttps(submission.originalImageUrl) || "/placeholder.svg"}
                   alt="Dental submission"
                   className="w-full h-48 object-cover rounded-lg border"
                 />
