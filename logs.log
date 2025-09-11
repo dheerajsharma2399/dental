@@ -1,8 +1,14 @@
-   Creating an optimized production build ...
- ⚠ Found lockfile missing swc dependencies, run next locally to automatically patch
-Failed to compile.
-./app/api/submissions/[id]/generate-report/route.ts
-Module not found: Can't resolve '@/lib/pdf-generator-jspdf'
-https://nextjs.org/docs/messages/module-not-found
-> Build failed because of webpack errors
-Error: Command "npm run build" exited with 1
+Error: An error occurred with this application.
+
+Your connection is working correctly.
+
+Vercel is working correctly.
+
+This is an error with the application itself, not the platform.
+
+502: BAD_GATEWAY
+Code: OPTIMIZED_EXTERNAL_IMAGE_REQUEST_UNAUTHORIZED
+ID: bom1::kcvs5-1757590507079-0621f22f8061
+
+If you are a visitor, contact the website owner or try again later.
+If you are the owner, learn how to fix the error and check the logs.
