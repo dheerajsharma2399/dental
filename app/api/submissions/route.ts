@@ -1,20 +1,3 @@
-import { type NextRequest, NextResponse } from "next/server"
-import { verifyToken } from "@/lib/auth"
-import getMongoClient from "@/lib/mongodb"
-import type { Submission } from "@/lib/Submission"
-import { mkdir } from "fs/promises"
-import { join } from "path"
-import { existsSync } from "fs"
-import { storage } from "@/lib/storage"
-import { JwtPayload } from "jsonwebtoken"
-
-interface DecodedToken extends JwtPayload {
-  userId: string;
-  email: string;
-  role: string;
-  patientId?: string;
-}
-
 export async function POST(request: NextRequest) {
   try {
     const authHeader = request.headers.get("authorization")
@@ -36,15 +19,19 @@ export async function POST(request: NextRequest) {
     const note = formData.get("note") as string
     const imageFile = formData.get("image") as File
 
+    console.log("Submission data:", { patientName, patientId, patientEmail, hasFile: !!imageFile })
+
     if (!patientName || !patientId || !patientEmail || !imageFile) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
     }
 
-    // Create uploads directory if it doesn't exist
-    
-
+    // REMOVED: mkdir code that was causing the error
+    // Generate unique filename and upload to S3
     const fileName = storage.generateFileName(imageFile.name, "submission-")
+    console.log("Uploading to S3:", fileName)
+    
     const imageUrl = await storage.uploadFile(imageFile, fileName, "submissions")
+    console.log("Upload successful:", imageUrl)
 
     const client = await getMongoClient()
     const db = client.db("dental_screening")
@@ -73,40 +60,9 @@ export async function POST(request: NextRequest) {
     )
   } catch (error) {
     console.error("Submission creation error:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
-  }
-}
-
-export async function GET(request: NextRequest) {
-  try {
-    const authHeader = request.headers.get("authorization")
-    const token = authHeader?.replace("Bearer ", "") || request.cookies.get("token")?.value
-
-    if (!token) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
-
-    const decoded = await verifyToken(token) as DecodedToken | null
-    if (!decoded) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
-
-    const client = await getMongoClient()
-    const db = client.db("dental_screening")
-    const submissions = db.collection<Submission>("submissions")
-
-    let query = {}
-    if (decoded.role === "patient") {
-      // Patients can only see their own submissions
-      query = { patientId: decoded.patientId || decoded.userId }
-    }
-    // Admins can see all submissions (no filter)
-
-    const submissionsList = await submissions.find(query).sort({ createdAt: -1 }).toArray()
-
-    return NextResponse.json({ submissions: submissionsList }, { status: 200 })
-  } catch (error) {
-    console.error("Submissions fetch error:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    return NextResponse.json({ 
+      error: "Internal server error",
+      details: error instanceof Error ? error.message : "Unknown error"
+    }, { status: 500 })
   }
 }
