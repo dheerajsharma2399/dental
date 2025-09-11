@@ -163,6 +163,7 @@ export function AnnotationCanvas({ imageUrl, existingAnnotations = [], onSave }:
       setCanvasSize({ width: newWidth, height: newHeight })
       drawCanvas()
     }
+    img.crossOrigin = "anonymous"
     img.src = imageUrl
   }, [imageUrl, drawCanvas])
 
