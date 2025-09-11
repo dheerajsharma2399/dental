@@ -92,21 +92,74 @@ export async function POST(request: NextRequest) {
     const note = (formData.get("note") as string || '').trim();
     const imageFile = formData.get("image") as File;
 
-    // Validate required fields
-    if (!rawPatientName || !rawPatientId || !rawPatientEmail || !imageFile) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
+    // Validate required fields with specific errors
+    const missingFields = []
+    if (!rawPatientName) missingFields.push("patientName")
+    if (!rawPatientId) missingFields.push("patientId")
+    if (!rawPatientEmail) missingFields.push("patientEmail")
+    if (!imageFile) missingFields.push("image")
+    
+    if (missingFields.length > 0) {
+      return NextResponse.json({
+        error: "Missing required fields",
+        missingFields,
+        exampleRequest: {
+          patientName: "John Doe",
+          patientId: "123-456",
+          patientEmail: "john@example.com",
+          image: "<FILE>"
+        }
+      }, { status: 400 })
     }
 
     // Validate email format
-    // Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    // Validate fields with detailed errors
+    const validationErrors = [];
+    
+    // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(rawPatientEmail)) {
-      return NextResponse.json({ error: "Invalid email format" }, { status: 400 })
+      validationErrors.push({
+        field: "patientEmail",
+        error: "Invalid email format",
+        example: "user@example.com"
+      });
     }
 
-    // Validate patient ID format (alphanumeric with dashes)
-    if (!/^[a-zA-Z0-9-]{6,20}$/.test(rawPatientId)) {
-      return NextResponse.json({ error: "Invalid patient ID format" }, { status: 400 })
+    // Patient ID validation
+    const patientIdRegex = /^[a-zA-Z0-9-]{6,20}$/;
+    if (!patientIdRegex.test(rawPatientId)) {
+      validationErrors.push({
+        field: "patientId",
+        error: "Must be 6-20 alphanumeric characters with optional dashes",
+        example: "123-456-789"
+      });
+    }
+
+    // Image validation
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(imageFile.type)) {
+      validationErrors.push({
+        field: "image",
+        error: "Unsupported file type",
+        allowedTypes: allowedTypes
+      });
+    }
+
+    if (validationErrors.length > 0) {
+      return NextResponse.json({
+        error: "Validation failed",
+        details: validationErrors,
+        exampleRequest: {
+          patientName: "John Doe",
+          patientId: "123-456",
+          patientEmail: "john@example.com",
+          image: {
+            type: "image/jpeg",
+            size: "1-5MB"
+          }
+        }
+      }, { status: 400 });
     }
 
     // Assign validated values after all checks
