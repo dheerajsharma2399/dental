@@ -1,14 +1,13 @@
-Error: An error occurred with this application.
-
-Your connection is working correctly.
-
-Vercel is working correctly.
-
-This is an error with the application itself, not the platform.
-
-502: BAD_GATEWAY
-Code: OPTIMIZED_EXTERNAL_IMAGE_REQUEST_UNAUTHORIZED
-ID: bom1::kcvs5-1757590507079-0621f22f8061
-dasdasdasd
-If you are a visitor, contact the website owner or try again later.
-If you are the owner, learn how to fix the error and check the logs.sdasdasda
+Failed to load resource: net::ERR_BLOCKED_BY_CLIENT
+421-4c8cd741f5ab8bb1.js:1 [Vercel Web Analytics] Failed to load script from /_vercel/insights/script.js. Be sure to enable Web Analytics for your project and deploy again. See https://vercel.com/docs/analytics/quickstart for more information.
+117-0a464e9887405c9f.js:1  Save failed: SecurityError: Failed to execute 'toDataURL' on 'HTMLCanvasElement': Tainted canvases may not be exported.
+    at L (page-1744500b2b2c10d2.js:1:4021)
+    at Object.a_ (fd9d1056-9e191f0896c1d560.js:1:72144)
+    at aR (fd9d1056-9e191f0896c1d560.js:1:72298)
+    at fd9d1056-9e191f0896c1d560.js:1:139237
+    at sF (fd9d1056-9e191f0896c1d560.js:1:139336)
+    at sM (fd9d1056-9e191f0896c1d560.js:1:139750)
+    at fd9d1056-9e191f0896c1d560.js:1:145893
+    at o4 (fd9d1056-9e191f0896c1d560.js:1:93333)
+    at iV (fd9d1056-9e191f0896c1d560.js:1:122698)
+    at sU (fd9d1056-9e191f0896c1d560.js:1:141058)
