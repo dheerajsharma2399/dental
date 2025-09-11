@@ -1,3 +1,19 @@
+import { type NextRequest, NextResponse } from "next/server"
+import { verifyToken } from "@/lib/auth"
+import * as storage from "@/lib/storage"
+import getMongoClient from "@/lib/mongodb"
+import type { Submission } from "@/lib/Submission"
+
+// Define a type for the decoded token payload
+interface DecodedToken {
+  userId: string;
+  email: string;
+  role: string;
+  patientId?: string;
+  iat: number;
+  exp: number;
+}
+
 export async function POST(request: NextRequest) {
   try {
     const authHeader = request.headers.get("authorization")
@@ -25,7 +41,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
     }
 
-    // REMOVED: mkdir code that was causing the error
     // Generate unique filename and upload to S3
     const fileName = storage.generateFileName(imageFile.name, "submission-")
     console.log("Uploading to S3:", fileName)
