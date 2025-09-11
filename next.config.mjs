@@ -35,7 +35,7 @@ const nextConfig = {
       }
     ],
     // Optional: Disable optimization for external images if issues persist
-    unoptimized: process.env.NODE_ENV === 'production' ? false : false,
+    unoptimized: true,
   },
 };
 
