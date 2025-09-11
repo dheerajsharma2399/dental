@@ -7,6 +7,7 @@ import { AnnotationCanvas } from "@/components/annotation-canvas"
 import { useToast } from "@/hooks/use-toast"
 import { ArrowLeft, FileText } from "lucide-react"
 import type { Submission } from "@/lib/Submission"
+import { convertS3UriToHttps } from "@/lib/utils"
 import Link from "next/link"
 
 // A basic interface for Konva annotation objects
@@ -185,7 +186,7 @@ export default function AnnotatePage() {
 
         {/* Annotation Interface */}
         <AnnotationCanvas
-          imageUrl={submission.originalImageUrl}
+          imageUrl={convertS3UriToHttps(submission.originalImageUrl)}
           existingAnnotations={submission.annotationData || []}
           onSave={handleSaveAnnotations}
         />
