@@ -6,7 +6,7 @@ import type { UserWithoutPassword } from "./User"
 function getJWTSecret(): Uint8Array {
   const secret = process.env.JWT_SECRET
   if (!secret) {
-    throw new Error('Invalid/Missing environment variable: "JWT_SECRET"')
+    throw new Error('JWT_SECRET must be set in environment variables')
   }
   return new TextEncoder().encode(secret)
 }

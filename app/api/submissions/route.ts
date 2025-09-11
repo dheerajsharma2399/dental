@@ -14,6 +14,61 @@ interface DecodedToken {
   exp: number;
 }
 
+export async function GET(request: NextRequest) {
+  try {
+    // Verify admin credentials
+    const authHeader = request.headers.get("authorization")
+    const token = authHeader?.replace("Bearer ", "") || request.cookies.get("token")?.value
+
+    if (!token) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    const adminDecoded = await verifyToken(token) as DecodedToken | null
+    if (!adminDecoded || adminDecoded.role !== "admin") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    const decoded = await verifyToken(token) as DecodedToken | null
+    if (!decoded || decoded.role !== "admin") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    const client = await getMongoClient()
+    const db = client.db("dental_screening")
+    const submissions = db.collection<Submission>("submissions")
+
+    const submissionsList = await submissions.find()
+      .sort({ uploadDate: -1 })
+      .toArray()
+
+    return NextResponse.json(submissionsList, {
+      headers: {
+        'Access-Control-Allow-Origin': process.env.FRONTEND_URL || '*',
+        'Access-Control-Expose-Headers': 'Content-Range',
+        'Content-Range': `submissions 0-${submissionsList.length}/${submissionsList.length}`
+      }
+    })
+  } catch (error) {
+    console.error("Failed to fetch submissions:", error)
+    return NextResponse.json({
+      error: "Internal server error",
+      details: error instanceof Error ? error.message : "Unknown error"
+    }, { status: 500 })
+  }
+}
+
+export async function OPTIONS() {
+  return new NextResponse(null, {
+    headers: {
+      'Access-Control-Allow-Origin': process.env.FRONTEND_URL || '*',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      'Access-Control-Max-Age': '86400'
+    }
+  })
+}
+
 export async function POST(request: NextRequest) {
   try {
     const authHeader = request.headers.get("authorization")
@@ -29,17 +84,50 @@ export async function POST(request: NextRequest) {
     }
 
     const formData = await request.formData()
-    const patientName = formData.get("patientName") as string
-    const patientId = formData.get("patientId") as string
-    const patientEmail = formData.get("patientEmail") as string
-    const note = formData.get("note") as string
-    const imageFile = formData.get("image") as File
+    // Validate and sanitize inputs
+    // Sanitize inputs
+    const rawPatientName = (formData.get("patientName") as string).trim();
+    const rawPatientId = (formData.get("patientId") as string).trim();
+    const rawPatientEmail = (formData.get("patientEmail") as string).toLowerCase().trim();
+    const note = (formData.get("note") as string || '').trim();
+    const imageFile = formData.get("image") as File;
 
-    console.log("Submission data:", { patientName, patientId, patientEmail, hasFile: !!imageFile })
-
-    if (!patientName || !patientId || !patientEmail || !imageFile) {
+    // Validate required fields
+    if (!rawPatientName || !rawPatientId || !rawPatientEmail || !imageFile) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
     }
+
+    // Validate email format
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(rawPatientEmail)) {
+      return NextResponse.json({ error: "Invalid email format" }, { status: 400 })
+    }
+
+    // Validate patient ID format (alphanumeric with dashes)
+    if (!/^[a-zA-Z0-9-]{6,20}$/.test(rawPatientId)) {
+      return NextResponse.json({ error: "Invalid patient ID format" }, { status: 400 })
+    }
+
+    // Assign validated values after all checks
+    const patientName = rawPatientName;
+    const patientId = rawPatientId;
+    const patientEmail = rawPatientEmail;
+
+    // Validate image file type
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+    if (!allowedTypes.includes(imageFile.type)) {
+      return NextResponse.json({ error: "Unsupported file type" }, { status: 400 })
+    }
+    
+
+    console.log("Validated submission data:", {
+      patientName,
+      patientId,
+      patientEmail,
+      fileType: imageFile.type,
+      fileSize: imageFile.size
+    });
 
     // Generate unique filename and upload to S3
     const fileName = storage.generateFileName(imageFile.name, "submission-")

@@ -37,11 +37,11 @@ const nextConfig = {
         pathname: '/dentalhyd-uploads-123/**',
       }
     ],
-    // Disable optimization for S3 images to prevent INVALID_IMAGE_OPTIMIZE_REQUEST errors
-    unoptimized: true,
-    // Alternative: You can also try deviceSizes and imageSizes optimization
-    // deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
-    // imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    // Enable optimized image handling
+    formats: ['image/avif', 'image/webp'],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [16, 32, 48, 64, 96],
+    minimumCacheTTL: 3600,
   },
   // Optional: Add output configuration for better Vercel compatibility
   output: 'standalone',

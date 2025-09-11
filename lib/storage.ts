@@ -54,6 +54,7 @@ export class FileStorage {
       Key: fileName,
       Body: buffer,
       ContentType: file instanceof File ? file.type : "application/octet-stream",
+      CacheControl: 'public, max-age=31536000, immutable'
     })
 
     await this.s3Client.send(command)
@@ -110,9 +111,8 @@ export const createStorageInstance = (): FileStorage => {
       },
     }
 
-          if (!config.s3 || !config.s3.bucket || !config.s3.accessKeyId || !config.s3.secretAccessKey) {
-      console.warn("S3 configuration incomplete, falling back to local storage")
-      return new FileStorage({ provider: "local" })
+    if (!config.s3?.bucket || !config.s3.accessKeyId || !config.s3.secretAccessKey) {
+      throw new Error("S3 configuration incomplete - check AWS environment variables")
     }
 
     return new FileStorage(config)
