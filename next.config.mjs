@@ -42,6 +42,7 @@ const nextConfig = {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [16, 32, 48, 64, 96],
     minimumCacheTTL: 3600,
+    unoptimized: true,
   },
   // Optional: Add output configuration for better Vercel compatibility
   output: 'standalone',
