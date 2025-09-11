@@ -78,9 +78,6 @@ export default function AnnotatePage() {
 
       const saveResponse = await fetch(`/api/submissions/${submissionId}/annotate`, {
         method: "PUT",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
         body: formData,
       })
 
